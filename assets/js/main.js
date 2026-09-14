@@ -33,12 +33,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const prefersReducedMotion = () => motionQuery.matches;
 
-  /* Envía un evento a la herramienta de analítica que esté cargada.
-     Funciona con Plausible o con Umami (ver el bloque comentado en el <head>).
-     Si no hay ninguna, no hace nada: nunca rompe la página. */
+  /* Envía un evento a la herramienta de analítica que esté cargada: Vercel,
+     Plausible o Umami. Si no hay ninguna, no hace nada.
+     En el plan gratuito de Vercel los eventos personalizados se ignoran;
+     empiezan a registrarse solos si el proyecto pasa a Pro. */
   const track = (evento, props) => {
     try {
-      if (typeof window.plausible === 'function') {
+      if (typeof window.va === 'function') {
+        window.va('event', { name: evento, data: props });
+      } else if (typeof window.plausible === 'function') {
         window.plausible(evento, props ? { props } : undefined);
       } else if (window.umami && typeof window.umami.track === 'function') {
         window.umami.track(evento, props);
